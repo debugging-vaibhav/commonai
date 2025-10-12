@@ -1,7 +1,7 @@
 # 🧠 CommonAI: Distributed Forward Pass for LLaMA LLM
 
 ## Team Members
-- Rahul (Lead Developer & Architect)
+- Vaibhav (Lead Developer & Architect)
 
 ## 📄 Project Description
 
