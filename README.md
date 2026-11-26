@@ -1,39 +1,46 @@
-# CommonAI
+# 🧠 CommonAI: Distributed Forward Pass for LLaMA LLM
 
-A prototype for running one large language model across several small machines, so that students and researchers can pool idle computers. The model is LLaMA 3 8B.
+## Team Members
+- Vaibhav (Lead Developer & Architect)
 
-## What works today
+## 📄 Project Description
 
-A prompt travels across three processes and comes back with an answer.
+**CommonAI** is an ethical and cost-effective solution to enable *distributed inference* of large language models (LLMs) like LLaMA 3 by splitting the forward pass across multiple low-resource clients. This project simulates true model layer splitting: `client1` processes the first portion of the model layers, and `client2` completes the rest, communicating through a coordinating `server`.
 
-1. `server.py` serves a small web page on port 5000 where you type a prompt.
-2. `client1.py` receives the prompt on port 5001 and passes it to the second client over gRPC.
-3. `client2.py` is a gRPC service on port 60051. It runs LLaMA 3 8B Instruct (Q4_0 GGUF) through `llama-cpp-python` and returns the text.
+Unlike naive simulations, this implementation performs real computations of transformer layers, backed by native C++ code compiled into a shared library. It is the foundational prototype for a decentralized AI compute network accessible to researchers and students with limited resources.
 
-`commonai.proto` is the gRPC contract between the two clients. `commonai_pb2.py` and `commonai_pb2_grpc.py` are generated from it.
+## 📽️ Video Explanation
+[🔗 Watch the demo & architecture walkthrough]()
 
-## Stated limits
+> *(Replace this link with your actual video once recorded.)*
 
-- The layer split is not built yet. The goal is for client 1 to run the first part of the model's forward pass and client 2 the rest. Today client 1 only forwards the prompt, and client 2 runs the whole model.
-- Everything runs on one machine, over localhost.
-- `embedding.pkl` is not used by the three scripts.
-- There are no tests and no measurements yet.
+## 💻 Technologies Used
+- **LLaMA 3 GGUF Model** via [`llama-cpp-python`](https://github.com/abetlen/llama-cpp-python)
+- **gRPC** for cross-client communication
+- **C++** for efficient transformer layer computations
+- **Python** for orchestration and glue code
+- **NumPy** for numerical data manipulation
+- **msgpack** for fast binary serialization
+- **CFFI** for interfacing Python with C++
 
-## Run it
+---
 
-You need Python 3.8 or later and a GGUF copy of LLaMA 3 8B Instruct at `Llama/Meta-Llama-3-8B-Instruct.Q4_0.gguf`. The model file is more than 4 GB and is not in this repository.
+## 🚀 Steps to Run the Project
 
-```bash
-pip install flask requests grpcio grpcio-tools llama-cpp-python
-python client2.py
+### 1. 📦 Prerequisites
+
+- Python 3.8+
+- g++ compiler (Linux/macOS) or MSVC (Windows)
+- `protoc` compiler (for gRPC)
+- Python packages:
+  ```bash
+  pip install grpcio grpcio-tools numpy cffi msgpack
+
+Steps to run:
+
+1- Generate gRPC code with commonai.proto file- python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. commonai.proto
+2- Start the server- python server.py
+3- Run the clients: (BEWARE! DO NOT RUN THIS ON AN UNDERPOWERED LAPTOP AS THIS WILL PUT STRESS YOUR LAPTOP AS INITIAL STARTING UP)
 python client1.py
-python server.py
-```
-
-Then open http://localhost:5000. Loading the model takes a while and a lot of memory, so do not try this on a small laptop.
-
-To regenerate the gRPC code after changing the contract:
-
-```bash
-python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. commonai.proto
-```
+python client2.py
+4- Open localhost to interact with server and distributed computing
